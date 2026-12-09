@@ -63,7 +63,9 @@ func run() error {
 		return fmt.Errorf("MinIO: %w", err)
 	}
 	router := gin.Default()
-	handler.NewHandler(rep, authentication).RegisterHandler(router)
+	handlers := handler.NewHandler(rep, authentication)
+	handlers.Feed = blacklist
+	handlers.RegisterHandler(router)
 	server := &http.Server{Addr: fmt.Sprintf("%s:%d", conf.ServiceHost, conf.ServicePort), Handler: router, ReadHeaderTimeout: 10 * time.Second}
 	stopped, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()

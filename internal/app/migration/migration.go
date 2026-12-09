@@ -41,6 +41,9 @@ func Apply(db *gorm.DB) error {
 		if err := tx.Exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_one_draft_per_user ON corpora (creator_id) WHERE status = 'черновик'").Error; err != nil {
 			return err
 		}
+		if err := tx.Exec("CREATE INDEX IF NOT EXISTS idx_published_corpus_word_count ON corpora (word_count) WHERE status = 'опубликован'").Error; err != nil {
+			return err
+		}
 		var count int64
 		if err := tx.Model(&ds.User{}).Where("id = ?", uint(1)).Count(&count).Error; err != nil {
 			return err

@@ -27,6 +27,7 @@ import (
 type Handler struct {
 	Repository *repository.Repository
 	Auth       *auth.Service
+	Feed       feedStore
 }
 
 // NewHandler создаёт обработчики HTTP-запросов.
@@ -161,6 +162,15 @@ func (h *Handler) GetCorpora(ctx *gin.Context) {
 		respondError(ctx, err)
 		return
 	}
+	if _, err := h.Feed.CorpusBatch(ctx.Request.Context(), feedSessionKey(ctx), func(batch []uint) ([]uint, error) {
+		if batch == nil {
+			return h.Repository.RandomCorpusIDs(ctx.Request.Context(), nil)
+		}
+		return batch, nil
+	}); err != nil {
+		respondError(ctx, err)
+		return
+	}
 	result := dto.CorpusList{Items: []dto.Corpus{}, Total: total, Page: page}
 	for _, corpus := range corpora {
 		data, err := h.serializeCorpus(ctx, &corpus)
@@ -210,7 +220,7 @@ func (h *Handler) GetFeed(ctx *gin.Context) {
 			return
 		}
 	}
-	corpus, err := h.Repository.GetFeed(ctx.Request.Context(), id, next)
+	corpus, err := h.sessionFeed(ctx, id, next)
 	if err != nil {
 		respondError(ctx, err)
 		return

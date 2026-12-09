@@ -3,6 +3,8 @@ package redis
 
 import (
 	"context"
+	"encoding/json"
+	"reflect"
 	"time"
 
 	goredis "github.com/go-redis/redis/v8"
@@ -41,3 +43,39 @@ func (c *Client) Revoke(ctx context.Context, raw string, expiresAt time.Time) er
 
 // Close закрывает подключение к Redis.
 func (c *Client) Close() error { return c.client.Close() }
+
+// CorpusBatch updates a session's ordered corpus IDs using optimistic locking.
+func (c *Client) CorpusBatch(ctx context.Context, session string, update func([]uint) ([]uint, error)) ([]uint, error) {
+	key := "attributor.corpus-feed." + session
+	for attempts := 0; attempts < 5; attempts++ {
+		var result []uint
+		err := c.client.Watch(ctx, func(tx *goredis.Tx) error {
+			var previous []uint
+			raw, err := tx.Get(ctx, key).Bytes()
+			if err == nil {
+				if err := json.Unmarshal(raw, &previous); err != nil {
+					return err
+				}
+			} else if err != goredis.Nil {
+				return err
+			}
+			result, err = update(previous)
+			if err != nil || reflect.DeepEqual(previous, result) {
+				return err
+			}
+			value, err := json.Marshal(result)
+			if err != nil {
+				return err
+			}
+			_, err = tx.TxPipelined(ctx, func(pipe goredis.Pipeliner) error {
+				pipe.Set(ctx, key, value, 24*time.Hour)
+				return nil
+			})
+			return err
+		}, key)
+		if err != goredis.TxFailedErr {
+			return result, err
+		}
+	}
+	return nil, goredis.TxFailedErr
+}

@@ -166,3 +166,18 @@ func (r *Repository) SetLike(ctx context.Context, corpusID, userID uint, value i
 	})
 	return count, err
 }
+
+// RandomCorpusIDs returns an ordered sample of distinct published corpora.
+// When possible, it draws the next batch from outside the previous one.
+func (r *Repository) RandomCorpusIDs(ctx context.Context, previous []uint) ([]uint, error) {
+	ids := make([]uint, 0, 100)
+	query := r.db.WithContext(ctx).Model(&ds.Corpus{}).Where("status = ?", ds.StatusPublished)
+	fresh := query.Session(&gorm.Session{}).Order("random()")
+	if len(previous) != 0 {
+		fresh = query.Session(&gorm.Session{}).Clauses(clause.OrderBy{Expression: clause.Expr{
+			SQL: "CASE WHEN id IN ? THEN 1 ELSE 0 END, random()", Vars: []interface{}{previous},
+		}})
+	}
+	err := fresh.Limit(100).Pluck("id", &ids).Error
+	return ids, err
+}
