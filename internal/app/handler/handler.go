@@ -121,7 +121,7 @@ func (h *Handler) serializeCorpus(ctx *gin.Context, corpus *ds.Corpus) (dto.Corp
 		owner = 1
 	}
 	return dto.Corpus{
-		ID: corpus.ID, Name: corpus.Name, Description: corpus.Description,
+		ID: corpus.ID, Name: corpus.Name, Description: corpus.Description, DescriptionEN: corpus.DescriptionEN,
 		WordCount: corpus.WordCount, PrepPercent: corpus.PrepPercent, ImageURL: image, VideoURL: video,
 		IsOwner: owner, IsLiked: liked, LikesCount: count,
 		DateCreate: corpus.DateCreate, DateFinish: corpus.DateFinish,

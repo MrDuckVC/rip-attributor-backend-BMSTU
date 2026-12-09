@@ -22,18 +22,19 @@ type LikeRequest struct {
 
 // Corpus описывает корпус в ответах каталога, ленты и операций с черновиком. Пустые поля сохраняются в JSON.
 type Corpus struct {
-	ID          uint       `json:"id"`
-	Name        string     `json:"name"`
-	Description string     `json:"description"`
-	WordCount   int        `json:"word_count"`
-	PrepPercent *float64   `json:"prep_percent"`
-	ImageURL    string     `json:"image_url"`
-	VideoURL    string     `json:"video_url"`
-	IsOwner     int        `json:"is_owner"`
-	IsLiked     int        `json:"is_liked"`
-	LikesCount  int64      `json:"likes_count"`
-	DateCreate  time.Time  `json:"date_create"`
-	DateFinish  *time.Time `json:"date_finish"`
+	ID            uint       `json:"id"`
+	Name          string     `json:"name"`
+	Description   string     `json:"description"`
+	DescriptionEN string     `json:"description_en"`
+	WordCount     int        `json:"word_count"`
+	PrepPercent   *float64   `json:"prep_percent"`
+	ImageURL      string     `json:"image_url"`
+	VideoURL      string     `json:"video_url"`
+	IsOwner       int        `json:"is_owner"`
+	IsLiked       int        `json:"is_liked"`
+	LikesCount    int64      `json:"likes_count"`
+	DateCreate    time.Time  `json:"date_create"`
+	DateFinish    *time.Time `json:"date_finish"`
 }
 
 // CorpusList содержит страницу каталога и общее число корпусов.

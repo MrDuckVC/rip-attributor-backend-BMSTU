@@ -517,6 +517,9 @@ const docTemplate = `{
                 "description": {
                     "type": "string"
                 },
+                "description_en": {
+                    "type": "string"
+                },
                 "id": {
                     "type": "integer"
                 },
