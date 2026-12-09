@@ -23,8 +23,10 @@ func (h *Handler) sessionFeed(ctx *gin.Context, id *uint, next bool) (*ds.Corpus
 		return h.Repository.GetFeed(request, id, false)
 	}
 	key := feedSessionKey(ctx)
+	rotated := false
 	candidates, err := h.Feed.CorpusBatch(request, key, func(batch []uint) ([]uint, error) {
-		if len(batch) == 0 || (next && id != nil && batch[len(batch)-1] == *id) {
+		rotated = len(batch) == 0 || (next && id != nil && batch[len(batch)-1] == *id)
+		if rotated {
 			return h.Repository.RandomCorpusIDs(request, batch)
 		}
 		return batch, nil
@@ -32,7 +34,10 @@ func (h *Handler) sessionFeed(ctx *gin.Context, id *uint, next bool) (*ds.Corpus
 	if err != nil {
 		return nil, err
 	}
-	for _, candidate := range afterCorpus(candidates, id) {
+	if !rotated {
+		candidates = afterCorpus(candidates, id)
+	}
+	for _, candidate := range candidates {
 		corpus, err := h.Repository.GetFeed(request, &candidate, false)
 		if !errors.Is(err, gorm.ErrRecordNotFound) {
 			return corpus, err
